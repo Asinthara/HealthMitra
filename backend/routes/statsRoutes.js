@@ -1,24 +1,35 @@
 import express from "express";
-import Woman from "../models/Woman.js";
-import Child from "../models/Child.js";
+import Stats from "../models/Stats.js";
 
 const router = express.Router();
 
+// 📊 Get stats (women, children, reminders)
 router.get("/", async (req, res) => {
   try {
-    const totalWomen = await Woman.countDocuments();
-    const totalChildren = await Child.countDocuments();
-    // Example: reminders count (if collection exists)
-    const totalReminders = 42; // Replace with actual count if you save reminders
-
-    res.json({
-      women: totalWomen,
-      children: totalChildren,
-      reminders: totalReminders,
-    });
+    const stats = await Stats.findOne();
+    if (!stats) {
+      const newStats = new Stats({ women: 0, children: 0, reminders: 0 });
+      await newStats.save();
+      return res.json(newStats);
+    }
+    res.json(stats);
   } catch (err) {
-    console.error("Stats Fetch Error:", err);
-    res.status(500).json({ message: "Error fetching stats" });
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// ➕ Increment reminders count
+router.post("/increment", async (req, res) => {
+  try {
+    let stats = await Stats.findOne();
+    if (!stats) {
+      stats = new Stats({ women: 0, children: 0, reminders: 0 });
+    }
+    stats.reminders += 1;
+    await stats.save();
+    res.json({ success: true, message: "Reminder count updated" });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
   }
 });
 

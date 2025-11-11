@@ -1,31 +1,26 @@
 {
-  "name": "HealthMitra-backend",
+  "name": "healthmitra-backend",
   "version": "1.0.0",
-  "description": "Backend server for HealthMitra app using Node.js, Express, MongoDB, and Twilio",
-  "type": "module",
   "main": "server.js",
+  "type": "module",
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js"
   },
-  "keywords": [],
-  "author": "Your Name",
-  "license": "ISC",
   "dependencies": {
-    "@iamtraction/google-translate": "^2.0.1",
+    "@vitalets/google-translate-api": "^9.2.1",
+    "axios": "^1.6.8",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
-    "dotenv": "^16.4.5",
-    "express": "^4.21.1",
-    "google-translate-api-x": "^10.7.2",
+    "dotenv": "^16.3.1",
+    "express": "^4.19.2",
     "jsonwebtoken": "^9.0.2",
-    "mongodb": "5.5",
-    "mongoose": "^8.8.0",
-    "multer": "^2.0.2",
-    "openai": "^4.74.0",
-    "twilio": "^5.3.0"
+    "mongoose": "^7.6.1",
+    "node-fetch": "^3.3.2",
+    "openai": "^6.8.1",
+    "twilio": "^4.19.0"
   },
   "devDependencies": {
-    "nodemon": "^3.1.7"
+    "nodemon": "^3.1.4"
   }
 }

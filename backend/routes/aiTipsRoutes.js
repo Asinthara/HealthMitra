@@ -1,33 +1,40 @@
 import express from "express";
-import OpenAI from "openai";
+import axios from "axios";
 
 const router = express.Router();
-const client = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
 
-router.post("/", async (req, res) => {
+router.post("/ask", async (req, res) => {
+  const { question } = req.body;
+  if (!question) return res.status(400).json({ error: "Question is required" });
+
   try {
-    const { question } = req.body;
-    if (!question) return res.status(400).json({ message: "Question required" });
-
-    const completion = await client.chat.completions.create({
-      model: "gpt-4o-mini",
-      messages: [
-        {
-          role: "system",
-          content:
-            "You are a helpful AI that gives short, clear health advice for ASHA workers related to maternal and child health in rural areas.",
+    const response = await axios.post(
+      "https://api.openai.com/v1/chat/completions",
+      {
+        model: "gpt-3.5-turbo",
+        messages: [
+          {
+            role: "system",
+            content:
+              "You are a helpful and friendly AI health assistant. Give safe, brief, and clear wellness advice.",
+          },
+          { role: "user", content: question },
+        ],
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
+          "Content-Type": "application/json",
         },
-        { role: "user", content: question },
-      ],
-    });
+      }
+    );
 
-    const answer = completion.choices[0].message.content;
-    res.json({ answer });
+    res.json({
+      reply: response.data.choices[0].message.content,
+    });
   } catch (err) {
-    console.error("AI Tips Error:", err);
-    res.status(500).json({ message: "Error generating AI tip" });
+    console.error("AI Error:", err.response?.data || err.message);
+    res.status(500).json({ error: "Error fetching AI response" });
   }
 });
 
